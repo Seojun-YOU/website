@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Seojun YOU — Mathematics & Artificial Intelligence at HKUST. Data preprocessing, label validation and machine learning; NVIDIA AI Campus Meme Lifespan Meter.">
+<meta name="theme-color" content="#000000">
+<title>Seojun YOU — Mathematics × Artificial Intelligence</title>
+<link rel="icon" type="image/webp" href="favicon.webp">
+<link rel="apple-touch-icon" href="favicon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Apple design tokens ===== */
+:root{
+  --primary:#0066cc; --focus:#0071e3; --on-dark-link:#2997ff;
+  --ink:#1d1d1f; --ink-80:#333333; --ink-48:#7a7a7a; --muted-dark:#cccccc;
+  --canvas:#ffffff; --parchment:#f5f5f7; --pearl:#fafafc; --hairline:#e0e0e0;
+  --tile-1:#272729; --tile-2:#2a2a2c; --tile-3:#252527; --black:#000000;
+  --display:"SF Pro Display","Inter","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  --text:"SF Pro Text","Inter","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px;-webkit-text-size-adjust:100%}
+body{font-family:var(--text);font-size:17px;line-height:1.47;letter-spacing:-.374px;color:var(--ink);background:var(--canvas);-webkit-font-smoothing:antialiased;font-feature-settings:"ss03"}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+img{display:block;max-width:100%}
+
+/* ===== Global nav ===== */
+.gnav{position:sticky;top:0;z-index:50;height:44px;background:var(--black);color:#fff;display:flex;align-items:center;justify-content:center}
+.gnav-in{width:100%;max-width:980px;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
+.gnav a{color:#fff;font-size:12px;letter-spacing:-.12px;opacity:.85}
+.gnav a:hover{opacity:1;text-decoration:none}
+.gnav .brand{font-weight:600;opacity:1;font-size:14px}
+.gnav ul{list-style:none;display:flex;gap:28px}
+@media(max-width:640px){.gnav ul li:nth-child(n+4):not(:last-child){display:none}.gnav ul{gap:18px}}
+
+/* ===== Tiles ===== */
+.tile{padding:80px 22px;text-align:center}
+.tile.light{background:var(--canvas)}
+.tile.parch{background:var(--parchment)}
+.tile.dark{background:var(--tile-1);color:#fff}
+.tile.dark-2{background:var(--tile-2);color:#fff}
+.tile.black{background:var(--black);color:#fff}
+.wrap{max-width:980px;margin:0 auto}
+.wrap.wide{max-width:1068px}
+
+.eyebrow{font-family:var(--display);font-size:21px;font-weight:600;line-height:1.19;letter-spacing:.231px;color:var(--ink)}
+.dark .eyebrow,.black .eyebrow,.dark-2 .eyebrow{color:#fff}
+h1,h2{font-family:var(--display);font-weight:600}
+.hero-display{font-size:56px;line-height:1.07;letter-spacing:-.28px}
+.display-lg{font-size:40px;line-height:1.10;letter-spacing:0}
+.lead{font-family:var(--display);font-size:28px;font-weight:400;line-height:1.14;letter-spacing:.196px;margin-top:14px}
+.sub{font-size:21px;font-weight:400;line-height:1.38;color:var(--ink-80);max-width:680px;margin:18px auto 0;letter-spacing:.011em}
+.dark .sub,.black .sub,.dark-2 .sub{color:var(--muted-dark)}
+.cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.pill{display:inline-block;padding:11px 22px;border-radius:9999px;font-size:17px;line-height:1.24;font-family:var(--text);border:1px solid var(--primary);cursor:pointer;transition:transform .15s}
+.pill:hover{text-decoration:none}
+.pill:active{transform:scale(.95)}
+.pill.fill{background:var(--primary);color:#fff}
+.pill.line{background:transparent;color:var(--primary)}
+.dark .pill.line,.black .pill.line,.dark-2 .pill.line{color:var(--on-dark-link);border-color:var(--on-dark-link)}
+.link-arrow{font-size:17px}
+.link-arrow::after{content:" ›"}
+.dark a:not(.pill),.black a:not(.pill),.dark-2 a:not(.pill){color:var(--on-dark-link)}
+
+/* ===== Hero ===== */
+.hero{padding-top:96px;padding-bottom:0;overflow:hidden}
+.facts{display:flex;justify-content:center;gap:12px 36px;flex-wrap:wrap;margin:36px 0 0;font-size:14px;letter-spacing:-.224px;color:var(--ink-48)}
+.facts b{display:block;font-weight:600;color:var(--ink);font-size:17px;letter-spacing:-.374px}
+
+/* ===== About (portrait) ===== */
+.about{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:56px;align-items:center;text-align:left}
+.about img{width:100%;aspect-ratio:1040/1132;object-fit:cover}
+.about h2{font-size:40px;line-height:1.1}
+.about p{color:var(--muted-dark);margin-top:16px;font-size:19px;line-height:1.47}
+.about p b{color:#fff;font-weight:600}
+@media(max-width:833px){.about{grid-template-columns:1fr;text-align:center}.about img{max-width:340px;margin:0 auto}}
+
+/* ===== Featured project ===== */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:56px auto 0;max-width:980px}
+.stat{padding:8px 16px}
+.stat .num{font-family:var(--display);font-size:56px;font-weight:600;line-height:1.07;letter-spacing:-.28px}
+.stat .num small{font-size:28px;font-weight:400;margin-left:2px}
+.stat .lab{font-size:14px;color:var(--muted-dark);letter-spacing:-.224px;margin-top:6px}
+.stat .cmp{font-size:14px;color:var(--ink-48);margin-top:2px}
+@media(max-width:833px){.stats{grid-template-columns:1fr;gap:28px}.stat .num{font-size:44px}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin-top:48px;text-align:left}
+.card{background:var(--canvas);border:1px solid var(--hairline);border-radius:18px;padding:24px}
+.parch .card{background:var(--canvas)}
+.card h3{font-family:var(--text);font-size:17px;font-weight:600;line-height:1.24;letter-spacing:-.374px}
+.card p{font-size:14px;line-height:1.43;letter-spacing:-.224px;color:var(--ink-80);margin-top:8px}
+.card .step{font-size:12px;letter-spacing:-.12px;color:var(--ink-48);margin-bottom:10px;display:block}
+.card.dk{background:var(--tile-2);border-color:#3a3a3c}
+.card.dk h3{color:#fff}
+.card.dk p{color:var(--muted-dark)}
+.card.dk .step{color:#8e8e93}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:28px}
+.chip{font-size:14px;letter-spacing:-.224px;padding:8px 14px;border-radius:9999px;border:1px solid #48484a;color:var(--muted-dark)}
+.light .chip,.parch .chip{border-color:var(--hairline);color:var(--ink-80);background:var(--canvas)}
+
+.callout{max-width:760px;margin:56px auto 0;text-align:left;border-top:1px solid #48484a;padding-top:28px}
+.callout h3{font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:.231px}
+.callout p{color:var(--muted-dark);margin-top:10px;font-size:17px}
+.callout b{color:#fff;font-weight:600}
+
+table.metrics{width:100%;max-width:760px;margin:48px auto 0;border-collapse:collapse;font-size:17px;text-align:left}
+table.metrics th,table.metrics td{padding:14px 12px;border-bottom:1px solid #48484a}
+table.metrics th{font-size:12px;font-weight:400;color:#8e8e93;letter-spacing:-.12px;text-transform:uppercase}
+table.metrics td:nth-child(n+2),table.metrics th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+table.metrics td:last-child{color:#fff;font-weight:600}
+
+/* ===== Project list ===== */
+.proj{max-width:760px;margin:44px auto 0;text-align:left}
+.proj .meta{font-size:14px;color:var(--ink-48);letter-spacing:-.224px}
+.proj h3{font-family:var(--display);font-size:28px;font-weight:600;line-height:1.14;margin-top:6px}
+.proj ul{margin:16px 0 0 20px;color:var(--ink-80)}
+.proj li{margin-top:8px}
+
+/* ===== Education / skills / certs ===== */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:48px;text-align:left}
+.edu .when{font-size:14px;color:var(--ink-48);letter-spacing:-.224px}
+.edu h3{margin-top:6px}
+.edu ul{margin:12px 0 0 18px;font-size:14px;line-height:1.43;color:var(--ink-80)}
+.edu li{margin-top:4px}
+.skill h3{font-size:14px;font-weight:600;color:var(--ink-48);letter-spacing:-.224px;text-transform:uppercase}
+.skill p{font-size:17px;color:var(--ink);margin-top:8px;line-height:1.47}
+.cert{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--hairline);text-align:left}
+.cert:last-child{border-bottom:0}
+.cert b{font-weight:600;display:block}
+.cert small{font-size:14px;color:var(--ink-48);letter-spacing:-.224px;display:block;margin-top:2px}
+.cert span{font-size:14px;color:var(--ink-48);white-space:nowrap}
+.certlist{max-width:760px;margin:40px auto 0;background:var(--canvas);border:1px solid var(--hairline);border-radius:18px;padding:8px 24px}
+
+/* ===== Contact + footer ===== */
+.contact-links{display:flex;justify-content:center;gap:12px 32px;flex-wrap:wrap;margin-top:28px;font-size:21px}
+footer{background:var(--parchment);color:var(--ink-80);padding:36px 22px 40px;font-size:12px;letter-spacing:-.12px;text-align:center}
+footer .wrap{border-top:1px solid #d2d2d7;padding-top:18px;color:var(--ink-48)}
+
+/* ===== Reveal ===== */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.28,.11,.32,1),transform .8s cubic-bezier(.28,.11,.32,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.pill:active{transform:none}}
+
+@media(max-width:1068px){.hero-display{font-size:48px}.display-lg{font-size:36px}}
+@media(max-width:640px){
+  .tile{padding:64px 20px}
+  .hero-display{font-size:34px;line-height:1.12}
+  .display-lg{font-size:30px}
+  .lead{font-size:21px}.sub{font-size:19px}
+  .about h2{font-size:30px}
+}
+</style>
+</head>
+<body id="top">
+
+<nav class="gnav" aria-label="Primary">
+  <div class="gnav-in">
+    <a class="brand" href="#top">Seojun YOU</a>
+    <ul>
+      <li><a href="#featured">Featured</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="tile light hero">
+  <div class="wrap">
+    <p class="eyebrow rv">Mathematics × Artificial Intelligence</p>
+    <h1 class="hero-display rv" style="margin-top:8px">Turning raw data<br>into signals you can trust.</h1>
+    <p class="lead rv">Data preprocessing, label validation and machine learning.</p>
+    <div class="cta rv">
+      <a class="pill fill" href="#featured">See featured project</a>
+      <a class="pill line" href="CV.pdf" target="_blank" rel="noopener">Download CV</a>
+    </div>
+    <div class="facts rv">
+      <div><b>HKUST</b>BSc Mathematics &amp; AI</div>
+      <div><b>Expected Dec 2027</b>Graduation</div>
+      <div><b>NVIDIA AI Campus</b>AI Core Engineer AX</div>
+      <div><b>Python · PyTorch</b>scikit-learn · C++</div>
+    </div>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section class="tile black" style="padding-top:80px" aria-label="About">
+  <div class="wrap wide">
+    <div class="about">
+      <img src="portrait.jpg" alt="Portrait of Seojun YOU" class="rv" width="1040" height="1132">
+      <div class="rv">
+        <p class="eyebrow">About</p>
+        <h2 style="margin-top:6px">Mathematics on the surface.<br>Machine learning underneath.</h2>
+        <p>I study <b>Mathematics with an Extended Major in Artificial Intelligence</b> at the Hong Kong University of Science and Technology. I like the unglamorous half of machine learning: cleaning data, checking labels and verifying that what a system shows is what the data actually says.</p>
+        <p>Right now I am training as an <b>AI Core Engineer (AI Agent)</b> at NVIDIA AI Campus, where our team built an end-to-end service from raw search data to a deployed web app in three days.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PROJECT -->
+<section class="tile dark" id="featured" aria-label="Featured project">
+  <div class="wrap wide">
+    <p class="eyebrow rv">NVIDIA AI Campus · Mini Team Project · Nov 2026</p>
+    <h2 class="hero-display rv" style="margin-top:8px">밈 수명 측정소</h2>
+    <p class="lead rv">Meme Lifespan Meter</p>
+    <p class="sub rv">Is a trending meme still rising, or already fading? We built a model that reads a meme's search-interest curve and says which stage of its life it is in, separately for each age group.</p>
+    <div class="cta rv">
+      <a class="pill fill" href="https://nvidia-ai-campus-marketing-memes.vercel.app/" target="_blank" rel="noopener">Open live demo</a>
+    </div>
+
+    <div class="stats rv">
+      <div class="stat"><div class="num">87.95<small>%</small></div><div class="lab">Accuracy near the peak (LightGBM)</div><div class="cmp">Baseline 73.40%</div></div>
+      <div class="stat"><div class="num">87.49<small>%</small></div><div class="lab">Overall peak-passage accuracy</div><div class="cmp">Baseline 82.43%</div></div>
+      <div class="stat"><div class="num">23.5<small> days</small></div><div class="lab">Remaining-period mean absolute error</div><div class="cmp">Baseline 31.61 days</div></div>
+    </div>
+
+    <div class="cards rv">
+      <div class="card dk"><span class="step">The problem</span><h3>Gut feeling, not evidence</h3><p>Marketers and short-form creators spot a meme but cannot tell whether interest will last until their content is published.</p></div>
+      <div class="card dk"><span class="step">The data</span><h3>Naver DataLab curves</h3><p>Relative search index per keyword group, overall and by age, with the KoCulture Korean meme dataset (503 rows) as the candidate list.</p></div>
+      <div class="card dk"><span class="step">The model</span><h3>LightGBM</h3><p>One classifier for peak passage and three regressors for the lower, median and upper remaining-period estimates, trained on features extracted from each curve.</p></div>
+      <div class="card dk"><span class="step">The service</span><h3>Dashboard + chat</h3><p>Age-specific lifecycle graphs with a traffic-light signal, and a chatbot for prediction lookup and document search. Dashboard lookups need no LLM call.</p></div>
+    </div>
+
+    <table class="metrics rv" aria-label="Baseline versus LightGBM">
+      <thead><tr><th>Metric</th><th>Baseline</th><th>LightGBM</th></tr></thead>
+      <tbody>
+        <tr><td>Overall peak-passage accuracy</td><td>82.43%</td><td>87.49%</td></tr>
+        <tr><td>Accuracy near the peak</td><td>73.40%</td><td>87.95%</td></tr>
+        <tr><td>Remaining-period MAE</td><td>31.61 days</td><td>23.50 days</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout rv">
+      <h3>My part: the data you can trust</h3>
+      <p>On a four-person team I owned <b>data preprocessing, peak-label review and service validation</b>. We refined 503 candidates down to 379 and finally <b>256 memes</b> for training and evaluation, removing keywords that blended with ordinary searches or had no clear start date.</p>
+      <p>Label review changed results. For the slang <b>"말아주다"</b>, the start month moved from May 2023 to March 2023, because for a keyword with no earlier mentions the right date is when buzz first appears, not when the slope steepens.</p>
+    </div>
+
+    <div class="chips rv">
+      <span class="chip">Python</span><span class="chip">pandas · NumPy · SciPy</span><span class="chip">LightGBM</span><span class="chip">scikit-learn</span><span class="chip">Naver DataLab API</span><span class="chip">FastAPI</span><span class="chip">React · Vite</span><span class="chip">RAG · Claude API</span>
+    </div>
+    <p class="sub rv" style="font-size:14px;margin-top:28px">Team 말랑말랑 두뇌교실 · Oh-sung Kwon (lead, web &amp; RAG), Shin-hyung Kang (planning &amp; UI/UX), Seojun You (data &amp; validation), Tae-hyun Hwang (modeling).<br>Limits we documented: small hand-reviewed label set, Naver-only signal, text-only input.</p>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="tile parch" id="projects" aria-label="Projects">
+  <div class="wrap">
+    <p class="eyebrow rv">Projects</p>
+    <h2 class="display-lg rv" style="margin-top:6px">Building things you can touch.</h2>
+
+    <div class="proj rv">
+      <p class="meta">2026 · Arduino · Sensors · Prototyping</p>
+      <h3>DeciBulb — Noise-Responsive Student Hall Prototype</h3>
+      <ul>
+        <li>A working visual noise-feedback concept: an Arduino microcontroller, a microphone sensor and a WS2812 LED strip turn ambient sound into an LED signal.</li>
+        <li>A tangible response to shared-housing noise through user-centred design, feasibility analysis, prototyping and evaluation of a resident-facing solution.</li>
+      </ul>
+    </div>
+
+    <div class="proj rv">
+      <p class="meta">Nov 2026 · NVIDIA AI Campus · Team of four</p>
+      <h3>밈 수명 측정소 — Meme Lifespan Meter</h3>
+      <ul>
+        <li>Data preprocessing, peak-label review and service validation for a LightGBM lifecycle classifier. <a class="link-arrow" href="#featured">Read the case study</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="tile light" id="education" aria-label="Education">
+  <div class="wrap">
+    <p class="eyebrow rv">Education</p>
+    <h2 class="display-lg rv" style="margin-top:6px">Mathematics first.</h2>
+    <div class="two">
+      <div class="card edu rv">
+        <p class="when">Sept 2021 – Expected Dec 2027 · Hong Kong</p>
+        <h3>Hong Kong University of Science and Technology</h3>
+        <p>BSc in Mathematics &amp; Extended Major in Artificial Intelligence</p>
+        <ul>
+          <li>Practical Machine Learning</li>
+          <li>Probability &amp; Statistics</li>
+          <li>Linear Algebra</li>
+          <li>Numerical Analysis</li>
+          <li>Programming with C++</li>
+        </ul>
+      </div>
+      <div class="card edu rv">
+        <p class="when">Sept 2019 – May 2021 · China</p>
+        <h3>International School of Beijing</h3>
+        <p>IB — International Baccalaureate (39 points)</p>
+        <ul>
+          <li>HL Mathematics AA, HL Physics, HL Economics</li>
+          <li>SL English A, SL Chinese B, SL Chemistry</li>
+          <li>Extended Essay: modelling the motion of cars using differential equations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="tile parch" id="skills" aria-label="Skills and certifications">
+  <div class="wrap">
+    <p class="eyebrow rv">Skills</p>
+    <h2 class="display-lg rv" style="margin-top:6px">The toolkit.</h2>
+    <div class="cards rv">
+      <div class="card skill"><h3>Data analysis</h3><p>Python, pandas, NumPy, Matplotlib, Seaborn, exploratory data analysis, statistical analysis</p></div>
+      <div class="card skill"><h3>Machine learning</h3><p>PyTorch, scikit-learn, CNNs, classification, regression, preprocessing, model validation; accuracy, precision, recall, F1-score, confusion matrix</p></div>
+      <div class="card skill"><h3>Additional</h3><p>OpenCV, C++</p></div>
+      <div class="card skill"><h3>Languages</h3><p>English (fluent), Mandarin Chinese (conversational)</p></div>
+    </div>
+
+    <p class="eyebrow rv" style="margin-top:80px">Certifications &amp; training</p>
+    <div class="certlist rv">
+      <div class="cert"><div><b>NVIDIA AI Campus</b><small>AI Core Engineer AX (AI Agent)</small></div><span>Oct 2026 – Apr 2027</span></div>
+      <div class="cert"><div><b>ICT Innovation Square</b><small>AI Semiconductor / NPU — Verilog, Python and cocotb-based NPU training</small></div><span>2026 · 80 hours</span></div>
+      <div class="cert"><div><b>ADsP</b><small>Advanced Data Analytics Semi-Professional</small></div><span>Earned</span></div>
+      <div class="cert"><div><b>AICE Associate</b><small>AI Certificate for Everyone</small></div><span>Earned</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="tile black" id="contact" aria-label="Contact">
+  <div class="wrap">
+    <h2 class="hero-display rv">Let's talk.</h2>
+    <p class="sub rv">Open to research assistantships and internships in data and machine learning.</p>
+    <div class="cta rv">
+      <a class="pill fill" href="mailto:dannyy135@gmail.com">Email me</a>
+      <a class="pill line" href="CV.pdf" target="_blank" rel="noopener">Download CV</a>
+    </div>
+    <div class="contact-links rv">
+      <a href="https://linkedin.com/in/seojun-you-b03016393/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/Seojun-YOU" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:dannyy135@gmail.com">dannyy135@gmail.com</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 Seojun YOU · HKUST, Hong Kong</div>
+</footer>
+
+<script>
+(() => {
+  const els = document.querySelectorAll(".rv");
+  if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+  els.forEach(e => io.observe(e));
+})();
+</script>
+</body>
+</html>

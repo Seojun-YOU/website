@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=aeb6c579-a8da-4d75-905f-cd13af1e02e3
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Seojun YOU — Mathematics & Artificial Intelligence at HKUST. Deep learning for handwritten Korean character recognition.">
+<meta name="theme-color" content="#07080c">
+<title>Seojun YOU — Mathematics × Artificial Intelligence</title>
+
+<link rel="icon" type="image/webp" href="favicon.webp">
+<link rel="apple-touch-icon" href="favicon.webp">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=JetBrains+Mono:wght@300;500&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.161.0/build/three.module.js" } }
+</script>
+
+<style>
+/* ══════════ TOKENS ══════════ */
+:root{
+  --void:    #07080c;
+  --line:    rgba(242,240,235,0.10);
+  --paper:   #f2f0eb;
+  --mute:    #767d8e;
+  --brush:   #e8503a;
+  --signal:  #4f6bff;
+
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body:    'Newsreader', Georgia, serif;
+  --data:    'JetBrains Mono', ui-monospace, monospace;
+  --print:   'Gowun Batang', serif;
+
+  --pad:  clamp(1.25rem, 5vw, 6rem);
+}
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+body{
+  background:var(--void); color:var(--paper);
+  font-family:var(--body); font-weight:300;
+  font-size:clamp(1rem,1.05vw,1.12rem); line-height:1.75;
+  overflow-x:hidden;
+}
+a{ color:inherit; text-decoration:none; }
+::selection{ background:var(--brush); color:#fff; }
+
+/* ══════════ FIXED LAYERS ══════════ */
+#gl{ position:fixed; inset:0; z-index:0; width:100%; height:100%; display:block; }
+.grain{
+  position:fixed; inset:0; z-index:80; pointer-events:none;
+  opacity:.035; mix-blend-mode:overlay;
+  background-image:url("DATAURI'0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:220px 220px;
+}
+.portrait-hi{
+  position:fixed; z-index:1; pointer-events:none; opacity:0;
+  mix-blend-mode:screen;                 /* the photo's black bg vanishes into the page */
+  transform-origin:center center;
+  will-change:opacity, transform, filter;
+}
+.vignette{
+  position:fixed; inset:0; z-index:2; pointer-events:none;
+  background:radial-gradient(130% 100% at 62% 42%, transparent 30%, rgba(7,8,12,.7) 100%);
+}
+#ring{
+  position:fixed; z-index:900; top:0; left:0; pointer-events:none;
+  width:34px; height:34px; border:1px solid rgba(242,240,235,.45); border-radius:50%;
+  transform:translate(-50%,-50%);
+  transition:width .3s cubic-bezier(.16,1,.3,1), height .3s cubic-bezier(.16,1,.3,1), border-color .3s, background .3s;
+  will-change:transform;
+}
+#ring.on{ width:70px; height:70px; border-color:var(--brush); background:rgba(232,80,58,.08); }
+#dot{
+  position:fixed; z-index:901; top:0; left:0; pointer-events:none;
+  width:4px; height:4px; background:var(--paper); border-radius:50%;
+  transform:translate(-50%,-50%); will-change:transform;
+}
+@media (hover:none),(pointer:coarse){ #ring,#dot{ display:none; } }
+
+/* ══════════ NAV ══════════ */
+nav{
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.4rem var(--pad); font-family:var(--data);
+}
+nav::after{ content:''; position:absolute; left:0; bottom:0; height:1px; width:var(--sp,0%); background:var(--brush); transition:width .1s linear; }
+.brand{ font-family:var(--display); font-weight:800; font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; }
+.brand i{ font-style:normal; color:var(--brush); }
+.nav-set{ display:flex; gap:clamp(.9rem,2.4vw,2.2rem); list-style:none; }
+.nav-set a{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); transition:color .25s; padding-bottom:2px; border-bottom:1px solid transparent; }
+.nav-set a:hover{ color:var(--paper); border-bottom-color:var(--brush); }
+
+/* ══════════ TYPE ══════════ */
+.eyebrow{ font-family:var(--data); font-size:.63rem; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:var(--mute); display:flex; align-items:center; gap:.9rem; }
+.eyebrow::before{ content:''; width:34px; height:1px; background:var(--brush); flex:none; }
+.h-display{ font-family:var(--display); font-weight:800; font-size:clamp(2.6rem,6.4vw,6rem); line-height:.92; letter-spacing:-.035em; }
+.h-sec{ font-family:var(--display); font-weight:700; font-size:clamp(1.9rem,4.2vw,3.4rem); line-height:1; letter-spacing:-.03em; }
+.h-sec em{ font-family:var(--body); font-style:italic; font-weight:300; color:var(--brush); letter-spacing:0; }
+.meta{ font-family:var(--data); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+
+.mask{ display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.16em; margin-bottom:-.16em; }
+.mask > span{ display:inline-block; transform:translateY(105%); transition:transform .95s cubic-bezier(.16,1,.3,1); }
+.lift.in .mask > span{ transform:none; }
+.fade{ opacity:0; transform:translateY(26px); transition:opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }
+.fade.in{ opacity:1; transform:none; }
+.d1{ transition-delay:.09s } .d2{ transition-delay:.18s } .d3{ transition-delay:.27s }
+
+/* ══════════ HERO ══════════ */
+.hero{
+  position:relative; z-index:4; min-height:100svh;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:9rem var(--pad) 3.2rem;
+}
+.hero-copy{ max-width:min(100%, 34rem); }
+.hero-name{ margin:1.5rem 0 .6rem; }
+.hero-name .ln{ display:block; }
+.hero-name .thin{ font-family:var(--body); font-weight:300; font-style:italic; color:rgba(242,240,235,.55); }
+.hero-sub{ font-family:var(--body); font-style:italic; font-size:clamp(1.05rem,1.9vw,1.6rem); line-height:1.35; max-width:20ch; }
+.hero-foot{
+  display:flex; justify-content:space-between; align-items:flex-end; gap:2rem;
+  margin-top:clamp(2.2rem,5vh,4rem); padding-top:1.3rem;
+  border-top:1px solid var(--line); flex-wrap:wrap;
+}
+.hero-facts{ display:flex; gap:clamp(1.4rem,3.6vw,3.2rem); flex-wrap:wrap; }
+.fact dt{ font-family:var(--data); font-size:.58rem; letter-spacing:.18em; text-transform:uppercase; color:var(--mute); margin-bottom:.3rem; }
+.fact dd{ font-family:var(--display); font-weight:700; font-size:.92rem; letter-spacing:-.01em; }
+.scroll-cue{ font-family:var(--data); font-size:.58rem; letter-spacing:.2em; text-transform:uppercase; color:var(--mute); display:flex; align-items:center; gap:.7rem; }
+.scroll-cue span{ display:block; width:46px; height:1px; background:linear-gradient(90deg,var(--brush),transparent); }
+
+/* ══════════ TICKER ══════════ */
+.ticker{ position:relative; z-index:4; overflow:hidden; padding:.8rem 0; border-block:1px solid var(--line); background:rgba(7,8,12,.55); }
+.ticker-run{ display:flex; white-space:nowrap; width:max-content; animation:run 46s linear infinite; }
+.ticker-run i{ font-style:normal; font-family:var(--data); font-size:.62rem; letter-spacing:.26em; text-transform:uppercase; color:var(--mute); padding-right:2.6rem; }
+.ticker-run i b{ color:var(--brush); font-weight:400; }
+@keyframes run{ to{ transform:translateX(-50%); } }
+
+/* ══════════ PINNED PIPELINE ══════════ */
+.rail{ position:relative; z-index:4; height:400svh; }
+.stage{ position:sticky; top:0; height:100svh; display:flex; align-items:center; }
+.stage-inner{ width:100%; padding:0 var(--pad); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem; align-items:center; }
+.beats{ position:relative; min-height:17rem; }
+.beat{ position:absolute; inset:0; opacity:0; transform:translateY(20px); transition:opacity .5s ease, transform .5s ease; pointer-events:none; }
+.beat.live{ opacity:1; transform:none; }
+.beat-no{ font-family:var(--data); font-size:.62rem; letter-spacing:.2em; color:var(--brush); margin-bottom:1rem; }
+.beat-t{ font-family:var(--display); font-weight:700; font-size:clamp(1.6rem,3.2vw,2.7rem); line-height:1.04; letter-spacing:-.03em; margin-bottom:.9rem; }
+.beat-b{ max-width:34ch; color:rgba(242,240,235,.62); font-size:.98rem; line-height:1.75; }
+.stage-right{ display:flex; justify-content:flex-end; align-items:center; }
+.gauge{ width:1px; height:36svh; background:var(--line); position:relative; }
+.gauge b{ position:absolute; left:-1px; top:0; width:3px; background:var(--brush); height:var(--gp,0%); transition:height .12s linear; }
+.gauge-lab{ position:absolute; left:1.1rem; top:0; font-family:var(--data); font-size:.56rem; letter-spacing:.16em; color:var(--mute); white-space:nowrap; }
+
+/* ══════════ PANELS (the two containers) ══════════ */
+.lower{
+  position:relative; z-index:6;
+  background:rgba(7,8,12,.88);
+  -webkit-backdrop-filter:blur(34px) saturate(120%);
+  backdrop-filter:blur(34px) saturate(120%);
+  border-top:1px solid var(--line);
+  padding:clamp(4rem,10vh,8rem) var(--pad) clamp(4rem,9vh,7rem);
+}
+.wrap{ max-width:1180px; margin:0 auto; display:grid; gap:clamp(1.5rem,3vw,2.2rem); }
+
+.panel{ border:1px solid var(--line); border-radius:4px; background:linear-gradient(150deg, rgba(242,240,235,.035), rgba(242,240,235,.006)); overflow:hidden; }
+.panel-head{
+  display:flex; justify-content:space-between; align-items:baseline; gap:1.5rem; flex-wrap:wrap;
+  padding:clamp(1.5rem,3vw,2.4rem) clamp(1.5rem,3vw,2.6rem) clamp(1.2rem,2.4vw,1.8rem);
+  border-bottom:1px solid var(--line);
+}
+
+/* work rows */
+.rows{ display:grid; }
+.row{
+  display:grid; grid-template-columns:3.4rem minmax(0,1fr) auto;
+  gap:clamp(.9rem,2.4vw,2rem); align-items:center;
+  padding:clamp(1.1rem,2.2vw,1.6rem) clamp(1.5rem,3vw,2.6rem);
+  border-bottom:1px solid var(--line);
+  transition:background .3s;
+}
+.row:last-child{ border-bottom:none; }
+.row:hover{ background:rgba(232,80,58,.055); }
+.row-g{ font-family:var(--print); font-size:clamp(1.7rem,3vw,2.4rem); line-height:1; color:rgba(242,240,235,.2); transition:color .3s; }
+.row:hover .row-g{ color:var(--brush); }
+.row-t{ font-family:var(--display); font-weight:700; font-size:clamp(1rem,1.55vw,1.3rem); line-height:1.2; letter-spacing:-.02em; }
+.row-s{ font-family:var(--data); font-size:.6rem; letter-spacing:.13em; text-transform:uppercase; color:var(--mute); margin-top:.45rem; }
+.row-y{ font-family:var(--data); font-size:.66rem; letter-spacing:.12em; color:var(--mute); }
+
+/* split half-panels */
+.split{ display:grid; grid-template-columns:1fr 1fr; }
+.half{ padding:clamp(1.5rem,3vw,2.4rem) clamp(1.5rem,3vw,2.6rem); }
+.half + .half{ border-left:1px solid var(--line); }
+.half-h{ font-family:var(--data); font-size:.6rem; font-weight:500; letter-spacing:.19em; text-transform:uppercase; color:var(--brush); padding-bottom:.9rem; margin-bottom:1.2rem; border-bottom:1px solid var(--line); }
+.edu{ display:grid; gap:1.3rem; }
+.edu-t{ font-family:var(--display); font-weight:700; font-size:1.02rem; letter-spacing:-.02em; line-height:1.25; }
+.edu-s{ font-size:.93rem; color:rgba(242,240,235,.58); margin-top:.25rem; }
+.edu-y{ font-family:var(--data); font-size:.6rem; letter-spacing:.12em; color:var(--mute); margin-top:.35rem; }
+.chips{ display:flex; flex-wrap:wrap; gap:.45rem; }
+.chip{ font-family:var(--data); font-size:.6rem; letter-spacing:.11em; text-transform:uppercase; color:rgba(242,240,235,.62); border:1px solid var(--line); border-radius:99px; padding:.42em .85em; transition:border-color .25s, color .25s; }
+.chip:hover{ border-color:var(--brush); color:var(--paper); }
+.chip-b{ color:var(--brush); border-color:rgba(232,80,58,.35); }
+.sub-h{ font-family:var(--data); font-size:.56rem; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); margin:1.4rem 0 .7rem; }
+
+/* contact */
+.contact{ padding:clamp(2rem,4.5vw,3.4rem) clamp(1.5rem,3vw,2.6rem); }
+.contact-big{ font-family:var(--display); font-weight:800; font-size:clamp(2.6rem,9vw,7rem); line-height:.88; letter-spacing:-.045em; }
+.contact-big em{ font-family:var(--body); font-style:italic; font-weight:300; color:var(--brush); }
+.links{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:clamp(1.8rem,4vh,2.8rem); }
+.link{ display:inline-flex; align-items:center; gap:.6rem; font-family:var(--data); font-size:.66rem; letter-spacing:.1em; padding:.9em 1.4em; border:1px solid var(--line); border-radius:99px; transition:border-color .3s, background .3s, transform .3s; }
+.link:hover{ border-color:var(--brush); background:rgba(232,80,58,.08); transform:translateY(-3px); }
+.link svg{ flex:none; }
+
+footer{ position:relative; z-index:6; background:var(--void); padding:2rem var(--pad); border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+footer p{ font-family:var(--data); font-size:.6rem; letter-spacing:.12em; color:var(--mute); }
+
+/* ══════════ RESPONSIVE ══════════ */
+@media (max-width:1000px){
+  .stage-inner{ grid-template-columns:1fr; }
+  .stage-right{ display:none; }
+}
+@media (max-width:760px){
+  .lower{ background:var(--void); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .hero{ justify-content:flex-end; padding-bottom:2.6rem; }
+  .hero-foot{ flex-direction:column; align-items:flex-start; }
+  .beats{ min-height:21rem; }
+  .split{ grid-template-columns:1fr; }
+  .half + .half{ border-left:none; border-top:1px solid var(--line); }
+  .row{ grid-template-columns:2.6rem minmax(0,1fr); }
+  .row-y{ grid-column:2; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  .mask > span{ transform:none; }
+  .fade{ opacity:1; transform:none; }
+}
+:focus-visible{ outline:2px solid var(--brush); outline-offset:4px; }
+</style>
+</head>
+<body>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<img id="portrait" class="portrait-hi" alt="Seojun YOU" src="DATAURI">
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div id="ring" aria-hidden="true"></div>
+<div id="dot" aria-hidden="true"></div>
+
+<nav id="nav">
+  <a href="#top" class="brand">Seojun <i>·</i> YOU</a>
+  <ul class="nav-set">
+    <li><a href="#pipeline">Research</a></li>
+    <li><a href="#dossier">Dossier</a></li>
+    <li><a href="CV.pdf" target="_blank" rel="noopener">CV</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─── -->
+<header class="hero" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow fade">BSc Mathematics · Extended Major in AI · HKUST</p>
+    <h1 class="hero-name h-display lift">
+      <span class="ln"><span class="mask"><span>Seojun</span></span></span>
+      <span class="ln thin"><span class="mask"><span>YOU</span></span></span>
+    </h1>
+    <p class="hero-sub fade d2">Teaching machines to read what a hand has written.</p>
+  </div>
+
+  <div class="hero-foot fade d3">
+    <div class="hero-facts">
+      <dl class="fact"><dt>Based in</dt><dd>Hong Kong</dd></dl>
+      <dl class="fact"><dt>Graduating</dt><dd>May 2027</dd></dl>
+      <dl class="fact"><dt>Focus</dt><dd>Computer Vision</dd></dl>
+      <dl class="fact"><dt>Stack</dt><dd>PyTorch · C++</dd></dl>
+    </div>
+    <p class="scroll-cue">Scroll to scatter <span></span></p>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-run" id="run"></div></div>
+
+<!-- ─── PINNED PIPELINE ─── -->
+<section class="rail" id="pipeline">
+  <div class="stage">
+    <div class="stage-inner">
+      <div class="beats">
+        <article class="beat live" data-beat="0">
+          <p class="beat-no">01 — The stroke</p>
+          <h2 class="beat-t">A hand writes 한.</h2>
+          <p class="beat-b">Korean builds thousands of syllable blocks from a small set of jamo. The rules are clean; the handwriting never is.</p>
+        </article>
+        <article class="beat" data-beat="1">
+          <p class="beat-no">02 — The data</p>
+          <h2 class="beat-t">It becomes a matrix.</h2>
+          <p class="beat-b">Centred, normalised, reduced to intensity on a grid. The meaning now has to be recovered from geometry alone.</p>
+        </article>
+        <article class="beat" data-beat="2">
+          <p class="beat-no">03 — The model</p>
+          <h2 class="beat-t">Four architectures, one question.</h2>
+          <p class="beat-b">A baseline CNN, ResNet-18, ResNet-34 and a Vision Transformer — each with a different prior on what a character is.</p>
+        </article>
+        <article class="beat" data-beat="3">
+          <p class="beat-no">04 — The reading</p>
+          <h2 class="beat-t">유. The argmax is a name.</h2>
+          <p class="beat-b">The output is a distribution, not an answer. The confusion matrix shows each model breaking on the characters that look alike to us too.</p>
+        </article>
+      </div>
+      <div class="stage-right" aria-hidden="true">
+        <div class="gauge" id="gauge"><b></b><span class="gauge-lab" id="gaugeLab">STAGE 01 / 04</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── LOWER: TWO CONTAINERS ─── -->
+<div class="lower">
+  <div class="wrap">
+
+    <!-- CONTAINER 1 — DOSSIER -->
+    <section class="panel fade" id="dossier">
+      <div class="panel-head">
+        <h2 class="h-sec">The <em>dossier</em></h2>
+        <p class="meta">Work · Education · Toolkit</p>
+      </div>
+
+      <div class="rows">
+        <div class="row">
+          <span class="row-g">한</span>
+          <div>
+            <h3 class="row-t">Korean Handwritten Character Recognition</h3>
+            <p class="row-s">PyTorch · CNN · ResNet-18/34 · ViT</p>
+          </div>
+          <p class="row-y">2026</p>
+        </div>
+        <div class="row">
+          <span class="row-g">率</span>
+          <div>
+            <h3 class="row-t">Machine Learning Classification Pipeline</h3>
+            <p class="row-s">scikit-learn · NumPy</p>
+          </div>
+          <p class="row-y">2026</p>
+        </div>
+        <div class="row">
+          <span class="row-g">静</span>
+          <div>
+            <h3 class="row-t">Student Hall Noise-Mitigation Design</h3>
+            <p class="row-s">UX research · Prototyping</p>
+          </div>
+          <p class="row-y">2026</p>
+        </div>
+        <div class="row">
+          <span class="row-g">局</span>
+          <div>
+            <h3 class="row-t">2048, Built from Scratch</h3>
+            <p class="row-s">Python · Algorithms · State machines</p>
+          </div>
+          <p class="row-y">2024</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="half">
+          <p class="half-h">Education</p>
+          <div class="edu">
+            <div>
+              <h3 class="edu-t">Hong Kong University of Science and Technology</h3>
+              <p class="edu-s">BSc Mathematics · Extended Major in Artificial Intelligence</p>
+              <p class="edu-y">2021 — Expected May 2027</p>
+            </div>
+            <div>
+              <h3 class="edu-t">International School of Beijing</h3>
+              <p class="edu-s">International Baccalaureate — 39 points</p>
+              <p class="edu-y">2020 — 2021</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="half">
+          <p class="half-h">Toolkit</p>
+          <div class="chips">
+            <span class="chip chip-b">Python</span>
+            <span class="chip chip-b">C++</span>
+            <span class="chip">PyTorch</span>
+            <span class="chip">scikit-learn</span>
+            <span class="chip">NumPy</span>
+          </div>
+          <p class="sub-h">Mathematics</p>
+          <div class="chips">
+            <span class="chip">Linear algebra</span>
+            <span class="chip">Probability &amp; statistics</span>
+            <span class="chip">Numerical analysis</span>
+            <span class="chip">Differential equations</span>
+            <span class="chip">Optimisation</span>
+          </div>
+          <p class="sub-h">Languages</p>
+          <div class="chips">
+            <span class="chip">Korean — native</span>
+            <span class="chip">English — fluent</span>
+            <span class="chip">Mandarin — conversational</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTAINER 2 — CONTACT -->
+    <section class="panel fade d1" id="contact">
+      <div class="contact">
+        <p class="eyebrow" style="margin-bottom:1.8rem">Open to research assistantships &amp; internships</p>
+        <h2 class="contact-big lift">
+          <span class="mask"><span>Let's</span></span><br>
+          <em class="mask"><span>talk.</span></em>
+        </h2>
+        <div class="links">
+          <a class="link" href="mailto:dannyy135@gmail.com" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6L22 7"/></svg>
+            dannyy135@gmail.com
+          </a>
+          <a class="link" href="https://www.linkedin.com/in/seojun-you-b03016393/" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0zM.24 8.02h4.5V24h-4.5zM8.34 8.02h4.31v2.18h.06c.6-1.14 2.07-2.34 4.26-2.34 4.56 0 5.4 3 5.4 6.9V24h-4.5v-7.34c0-1.75-.03-4-2.44-4-2.44 0-2.81 1.9-2.81 3.87V24h-4.5z"/></svg>
+            linkedin.com/in/seojun-you
+          </a>
+          <a class="link" href="https://github.com/Seojun-YOU" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.68-.22.68-.48 0-.24 0-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.84c.85 0 1.71.11 2.5.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.74 0 .27.18.58.69.48A10 10 0 0 0 22 12c0-5.52-4.48-10-10-10z"/></svg>
+            github.com/Seojun-YOU
+          </a>
+          <a class="link" href="CV.pdf" target="_blank" rel="noopener">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v13"/><path d="m7 12 5 5 5-5"/><path d="M4 21h16"/></svg>
+            Download CV
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Seojun YOU — HKUST, Hong Kong</p>
+  <p>Built with WebGL · 24,000 points</p>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PORTRAIT_SRC = 'DATAURI';
+
+/* ── ticker ── */
+(() => {
+  const items = ['Real Analysis','Numerical Analysis','Linear Algebra','Probability & Statistics',
+                 'Differential Equations','PyTorch','ResNet-18/34','Vision Transformer','C++','HKUST'];
+  const html = items.map(t => `<i>${t} <b>◆</b></i>`).join('');
+  document.getElementById('run').innerHTML = html + html;
+})();
+
+/* ── cursor ── */
+(() => {
+  if (matchMedia('(pointer: coarse)').matches) return;
+  const ring = document.getElementById('ring'), dot = document.getElementById('dot');
+  let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+  addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  });
+  (function loop(){
+    rx += (mx-rx)*0.16; ry += (my-ry)*0.16;
+    ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a, .row').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('on'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('on'));
+  });
+})();
+
+/* ── reveals ── */
+(() => {
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.fade, .lift').forEach(el => io.observe(el));
+  requestAnimationFrame(() => document.querySelectorAll('.hero .fade, .hero .lift').forEach(el => el.classList.add('in')));
+})();
+
+/* ── scroll driver ──────────────────────────────
+   stage 0 = portrait, 1 = 한, 2 = cloud, 3 = lattice, 4 = 유
+   The hero scroll scatters the portrait; the rail runs the rest. */
+const nav = document.getElementById('nav');
+const rail = document.getElementById('pipeline');
+const gauge = document.getElementById('gauge');
+const gaugeLab = document.getElementById('gaugeLab');
+const beats = [...document.querySelectorAll('.beat')];
+
+let stage = 0, stageTarget = 0;
+
+function measure(){
+  const docH = document.documentElement.scrollHeight - innerHeight;
+  nav.style.setProperty('--sp', ((docH > 0 ? scrollY/docH : 0)*100).toFixed(2) + '%');
+
+  const top = rail.offsetTop;
+  const span = Math.max(1, rail.offsetHeight - innerHeight);
+  let t, p;
+  if (scrollY < top){
+    p = 0;
+    t = Math.min(1, Math.pow(scrollY / Math.max(1, top), 1.5));  // 0 → 1 : the scatter
+  } else {
+    p = Math.min(1, (scrollY - top) / span);
+    t = 1 + p * 3;                                     // 1 → 4 : the pipeline
+  }
+  stageTarget = t;
+
+  const idx = Math.min(3, Math.max(0, Math.round(t) - 1));
+  beats.forEach((b, i) => b.classList.toggle('live', i === idx));
+  gauge.style.setProperty('--gp', (p*100).toFixed(1) + '%');
+  gaugeLab.textContent = `STAGE 0${idx+1} / 04`;
+}
+addEventListener('scroll', measure, { passive:true });
+addEventListener('resize', measure);
+measure();
+
+/* ══════════ WEBGL ══════════ */
+const COUNT = 24000;
+const canvas = document.getElementById('gl');
+
+const smooth01 = x => { x = Math.min(1, Math.max(0, x)); return x*x*(3 - 2*x); };
+
+/* Sample the portrait into positions + per-particle colour.
+   Rejection sampling weighted by luminance puts more points on the face
+   and the red rim light, fewer on the dark jacket. */
+function portraitPoints(img, count){
+  const W = 480, H = Math.round(W * (img.naturalHeight || img.height) / (img.naturalWidth || img.width));
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d', { willReadFrequently:true });
+  ctx.drawImage(img, 0, 0, W, H);
+  const d = ctx.getImageData(0, 0, W, H).data;
+
+  const idx = [], lum = [];
+  for (let i = 0; i < d.length; i += 4){
+    const l = d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114;
+    if (l > 13){ idx.push(i); lum.push(l); }
+  }
+
+  const pos = new Float32Array(count*3), col = new Float32Array(count*3);
+  const aspect = W / H;
+  const n = idx.length;
+  for (let k = 0; k < count; k++){
+    let i = 0, tries = 0;
+    do {
+      const j = (Math.random()*n) | 0;
+      i = idx[j];
+      if (Math.random() < Math.min(1, lum[j]/85)) break;
+    } while (++tries < 6);
+
+    const px = (i/4) % W, py = ((i/4)/W) | 0;
+    pos[k*3]     = (px/W - 0.5) * 2 * aspect;
+    pos[k*3+1]   = -(py/H - 0.5) * 2;          // normalised to height 2
+    pos[k*3+2]   = (Math.random()-0.5) * 0.3;
+    col[k*3]     = d[i]/255;
+    col[k*3+1]   = d[i+1]/255;
+    col[k*3+2]   = d[i+2]/255;
+  }
+  return { pos, col, aspect };
+}
+
+function glyphPoints(ch, font, count, scale){
+  const S = 300;
+  const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  const ctx = cv.getContext('2d', { willReadFrequently:true });
+  ctx.fillStyle = '#000'; ctx.fillRect(0,0,S,S);
+  ctx.fillStyle = '#fff';
+  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ch, S/2, S/2 + 8);
+  const d = ctx.getImageData(0,0,S,S).data;
+  const hits = [];
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++)
+      if (d[(y*S+x)*4] > 120) hits.push(x, y);
+
+  const out = new Float32Array(count*3);
+  const n = hits.length/2;
+  for (let i = 0; i < count; i++){
+    let x, y;
+    if (n > 0){
+      const k = (Math.random()*n)|0;
+      x = ((hits[k*2] + Math.random())/S - 0.5) * 2 * scale;
+      y = -((hits[k*2+1] + Math.random())/S - 0.5) * 2 * scale;
+    } else {
+      const a = Math.random()*Math.PI*2;
+      x = Math.cos(a)*scale*0.7; y = Math.sin(a)*scale*0.7;
+    }
+    out[i*3] = x; out[i*3+1] = y; out[i*3+2] = (Math.random()-0.5)*0.3;
+  }
+  return out;
+}
+
+function cloudPoints(count, radius){
+  const out = new Float32Array(count*3);
+  for (let i = 0; i < count; i++){
+    const u = Math.random()*2-1, a = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u);
+    const r = radius * (0.72 + Math.random()*0.28);
+    out[i*3] = Math.cos(a)*s*r; out[i*3+1] = u*r; out[i*3+2] = Math.sin(a)*s*r;
+  }
+  return out;
+}
+
+function latticePoints(count){
+  const out = new Float32Array(count*3);
+  const layers = [-2.4,-0.8,0.8,2.4];
+  const per = Math.ceil(count/layers.length);
+  const cols = Math.ceil(Math.sqrt(per));
+  const rows = Math.ceil(per/cols);
+  for (let i = 0; i < count; i++){
+    const L = i % layers.length, k = (i/layers.length)|0;
+    const a = k % cols, b = (k/cols)|0;
+    const w = 4.4 - L*0.5;
+    out[i*3]   = (a/(cols-1) - 0.5)*w + (Math.random()-0.5)*0.012;
+    out[i*3+1] = (b/(rows-1) - 0.5)*w + (Math.random()-0.5)*0.012;
+    out[i*3+2] = layers[L] + (Math.random()-0.5)*0.12;
+  }
+  return out;
+}
+
+const VERT = `
+attribute vec3 aP1;
+attribute vec3 aP2;
+attribute vec3 aP3;
+attribute vec3 aP4;
+attribute vec3 aColor;
+attribute vec3 aDir;
+attribute float aRand;
+uniform float uStage;
+uniform float uTime;
+uniform float uPortraitScale;
+uniform vec3  uPortraitOffset;
+uniform float uSizePortrait;
+uniform float uPhotoAlpha;
+uniform float uSizeField;
+varying vec3  vColor;
+varying float vPhoto;
+varying float vPal;
+varying float vAlpha;
+
+void main(){
+  float s = uStage;
+  float leave = clamp(s, 0.0, 1.0);          // 0 while the portrait holds, 1 once it is gone
+
+  // stage 0 lives in its own scaled + offset frame so it can be composed on screen
+  vec3 p = position * uPortraitScale + uPortraitOffset;
+
+  p = mix(p, aP1, smoothstep(0.0, 1.0, leave));
+  p = mix(p, aP2, smoothstep(0.0, 1.0, clamp(s - 1.0, 0.0, 1.0)));
+  p = mix(p, aP3, smoothstep(0.0, 1.0, clamp(s - 2.0, 0.0, 1.0)));
+  p = mix(p, aP4, smoothstep(0.0, 1.0, clamp(s - 3.0, 0.0, 1.0)));
+
+  // scatter blooms at the midpoint of every transition, settles at each rest state
+  float turb = sin(fract(s) * 3.14159265);
+  p += aDir * turb * (0.45 + aRand * 1.35);
+
+  p.x += sin(uTime*0.35 + aRand*24.0) * 0.035;
+  p.y += cos(uTime*0.28 + aRand*19.0) * 0.035;
+
+  vColor = aColor;
+  vPhoto = 1.0 - leave;                       // photo colour fades out as it scatters
+  vPal   = clamp((s - 1.0)/3.0, 0.0, 1.0);    // brush → signal across the pipeline
+  vAlpha = mix(uPhotoAlpha, 0.3 + aRand*0.7, leave);
+
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  float sz = mix(uSizePortrait, uSizeField * (0.55 + aRand*0.9), leave);
+  gl_PointSize = sz * (11.0 / max(0.001, -mv.z));
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const FRAG = `
+uniform vec3 uBrush;
+uniform vec3 uSignal;
+uniform float uOpacity;
+uniform float uPhotoGain;
+varying vec3  vColor;
+varying float vPhoto;
+varying float vPal;
+varying float vAlpha;
+
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float d = length(c);
+  if (d > 0.5) discard;
+  float a = smoothstep(0.5, 0.02, d);
+  vec3 pal = mix(uBrush, uSignal, vPal);
+  vec3 col = mix(pal, vColor * uPhotoGain, vPhoto);
+  gl_FragColor = vec4(col, a * vAlpha * uOpacity);
+}`;
+
+async function boot(){
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias:false, alpha:true, powerPreference:'high-performance' });
+  } catch (e){                                   // no WebGL — show the photo, drop the points
+    canvas.style.display = 'none';
+    const el = document.getElementById('portrait');
+    el.style.cssText += ';opacity:1;width:min(46vw,60vh);height:auto;right:6vw;left:auto;top:14vh;';
+    return;
+  }
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 0.1, 100);
+  camera.position.z = 9;
+
+  const portraitEl = document.getElementById('portrait');
+  let img = null;
+  try {
+    if (portraitEl.decode) await portraitEl.decode();
+    else if (!portraitEl.complete) await new Promise(r => { portraitEl.onload = r; portraitEl.onerror = r; });
+    if (portraitEl.naturalWidth) img = portraitEl;
+  } catch (e){ /* sampling falls back below */ }
+  try {
+    await document.fonts.load('400 250px "Nanum Pen Script"', '한');
+    await document.fonts.load('700 210px "Gowun Batang"', '유');
+    await document.fonts.ready;
+  } catch (e){}
+
+  const portrait = img ? portraitPoints(img, COUNT)
+                       : { pos: glyphPoints('유','700 210px "Gowun Batang", serif', COUNT, 1), col:new Float32Array(COUNT*3).fill(0.8), aspect:0.92 };
+
+  const p1 = glyphPoints('한', '400 250px "Nanum Pen Script", serif', COUNT, 2.6);
+  const p2 = cloudPoints(COUNT, 3.6);
+  const p3 = latticePoints(COUNT);
+  const p4 = glyphPoints('유', '700 210px "Gowun Batang", serif', COUNT, 2.5);
+
+  const dir = new Float32Array(COUNT*3), rnd = new Float32Array(COUNT);
+  for (let i = 0; i < COUNT; i++){
+    const u = Math.random()*2-1, a = Math.random()*Math.PI*2, s = Math.sqrt(1-u*u);
+    dir[i*3] = Math.cos(a)*s; dir[i*3+1] = u; dir[i*3+2] = Math.sin(a)*s;
+    rnd[i] = Math.random();
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(portrait.pos, 3));
+  geo.setAttribute('aColor',   new THREE.BufferAttribute(portrait.col, 3));
+  geo.setAttribute('aP1', new THREE.BufferAttribute(p1, 3));
+  geo.setAttribute('aP2', new THREE.BufferAttribute(p2, 3));
+  geo.setAttribute('aP3', new THREE.BufferAttribute(p3, 3));
+  geo.setAttribute('aP4', new THREE.BufferAttribute(p4, 3));
+  geo.setAttribute('aDir', new THREE.BufferAttribute(dir, 3));
+  geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT, fragmentShader: FRAG,
+    uniforms: {
+      uStage:          { value: 0 },
+      uTime:           { value: 0 },
+      uPortraitScale:  { value: 2.6 },
+      uPortraitOffset: { value: new THREE.Vector3(2.4, 0.4, 0) },
+      uSizePortrait:   { value: 6 },
+      uPhotoAlpha:     { value: 0.36 },
+      uSizeField:      { value: 3 },
+      uOpacity:        { value: 1 },
+      uPhotoGain:      { value: 1.1 },
+      uBrush:          { value: new THREE.Color('#e8503a') },
+      uSignal:         { value: new THREE.Color('#4f6bff') }
+    },
+    transparent:true, depthWrite:false, blending: THREE.AdditiveBlending
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  scene.add(points);
+
+  /* Compose the portrait for the current viewport and size the points so they
+     just cover it — otherwise it reads as sparse on wide screens and as mush on phones. */
+  function layout(){
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+
+    const vh = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+    const vw = vh * camera.aspect;
+    const wide = camera.aspect > 1.0;
+
+    const targetH = Math.min(vh * (wide ? 0.76 : 0.50), vw * (wide ? 0.46 : 0.92) / portrait.aspect);
+    const offX = wide ? vw*0.21 : 0;
+    const offY = wide ? vh*0.07 : vh*0.17;
+    mat.uniforms.uPortraitScale.value = targetH / 2;
+    mat.uniforms.uPortraitOffset.value.set(offX, offY, 0);
+
+    // Project the particle portrait's plane to screen space and lay the real photo
+    // over it, so the crisp image and the points occupy the exact same rectangle.
+    const cssPerUnit = innerHeight / vh;
+    const hPx = targetH * cssPerUnit;
+    const wPx = hPx * portrait.aspect;
+    portraitEl.style.width  = wPx + 'px';
+    portraitEl.style.height = hPx + 'px';
+    portraitEl.style.left   = (innerWidth/2  + offX*cssPerUnit - wPx/2) + 'px';
+    portraitEl.style.top    = (innerHeight/2 - offY*cssPerUnit - hPx/2) + 'px';
+
+    // Additive blending sums overlapping points, so exposure depends on coverage.
+    // Size the points for ~1.43x coverage; if the size has to clamp, scale alpha
+    // by the squared shortfall so the portrait's tonality stays put on any display.
+    const dpr = renderer.getPixelRatio();
+    const pxPerUnit = (innerHeight * dpr) / vh;
+    const area = (targetH * portrait.aspect * pxPerUnit) * (targetH * pxPerUnit);
+    const ideal = Math.sqrt(area / COUNT) * 1.35 / 1.222;
+    const sz = Math.max(2, Math.min(22, ideal));
+    mat.uniforms.uSizePortrait.value = sz;
+    mat.uniforms.uPhotoAlpha.value = 0.36 * Math.min(2.5, Math.pow(ideal / sz, 2));
+    mat.uniforms.uSizeField.value = dpr * 1.5;
+  }
+  layout();
+  addEventListener('resize', layout);
+
+  let px = 0, py = 0, cx = 0, cy = 0;
+  addEventListener('mousemove', e => {
+    px = e.clientX/innerWidth - 0.5;
+    py = e.clientY/innerHeight - 0.5;
+  }, { passive:true });
+
+  let lastDissolve = -1;
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const t = clock.getElapsedTime();
+    stage += (stageTarget - stage) * (REDUCED ? 1 : 0.075);
+    cx += (px - cx)*0.05; cy += (py - cy)*0.05;
+
+    mat.uniforms.uStage.value = stage;
+    mat.uniforms.uTime.value  = REDUCED ? 0 : t;
+
+    // hold the portrait steady, let the abstract stages drift
+    const free = Math.min(1, stage);
+    points.rotation.y = (cx*0.35 + (REDUCED ? 0 : Math.sin(t*0.12)*0.06)) * free;
+    points.rotation.x = -cy*0.25 * free;
+
+    // The photo reads crisp at rest, then hands off to the points as the scatter begins.
+    const dissolve = smooth01((stage - 0.02) / 0.30);
+    if (Math.abs(dissolve - lastDissolve) > 0.002 || dissolve === 0 || dissolve === 1){
+      lastDissolve = dissolve;
+      portraitEl.style.opacity    = (1 - dissolve).toFixed(3);
+      portraitEl.style.transform  = `scale(${(1 + dissolve*0.05).toFixed(3)})`;
+      portraitEl.style.filter     = dissolve > 0.98 ? 'none' : `blur(${(dissolve*8).toFixed(1)}px)`;
+      portraitEl.style.visibility = dissolve >= 1 ? 'hidden' : 'visible';
+    }
+    const pointsIn = smooth01(stage / 0.22);   // ramps in under the photo so the hand-off never dims
+    mat.uniforms.uOpacity.value = pointsIn * Math.max(0.12, 1 - Math.max(0, stage - 3.85)*0.9);
+
+    camera.position.x = cx*0.6*free;
+    camera.position.y = -cy*0.4*free;
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
